@@ -30,8 +30,7 @@
 		<Message Importance="high" Text="[Pre-Build] Executing Roslyn Parser Engine..." />
 
 		<!-- Execute the console app. Pass project directory as an argument if needed -->
-		<Exec Command="&quot;$(ParserExePath)&quot; &quot;YantraJS.Core&quot; &quot;$(ProjectDir).&quot; &quot;$(ProjectDir)Generated&quot;" 
-			  ContinueOnError="WarnAndContinue"/>
+		<Exec Command="&quot;$(ParserExePath)&quot; &quot;YantraJS.Core&quot; &quot;$(ProjectDir).&quot; &quot;$(ProjectDir)Generated&quot;" ContinueOnError="WarnAndContinue" />
 	</Target>
 	
   
@@ -44,7 +43,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Nerdbank.GitVersioning" Version="3.9.50">
+    <PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
