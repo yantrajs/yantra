@@ -11,6 +11,7 @@ jobs:
 
     permissions:
       id-token: write  # enable GitHub OIDC token issuance for this job
+      contents: write  # enable create tag 
 
     runs-on: ubuntu-latest
     steps:
