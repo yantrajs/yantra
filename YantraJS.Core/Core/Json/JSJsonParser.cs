@@ -169,7 +169,12 @@ namespace YantraJS.Core
                         {
                             continue;
                         }
-                        j[name.ToKeyString()] = value;
+                        // A canonical index key is stored as an element, like `o[k] = v` at runtime, so that
+                        // o[k], Object.keys and JSON.stringify agree on it.
+                        if (ArrayIndexKey.TryParse(name, out var index))
+                            j[index] = value;
+                        else
+                            j[name.ToKeyString()] = value;
                         break;
                     default:
                         throw new InvalidOperationException($"Invalid token {reader.TokenType} at {reader.TokenStartIndex}");
