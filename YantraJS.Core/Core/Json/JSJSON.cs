@@ -178,6 +178,55 @@ public partial class JSJSON : JSObject
         bool first = true;
         // the only left type is JSObject...
         var obj = target as JSObject;
+        // Integer-keyed own properties (elements) come first, in ascending order, then the string keys in
+        // insertion order (ECMAScript OrdinaryOwnPropertyKeys). Before, they were never written: o[1] = x gave {}.
+        if (!obj.elements.IsNull)
+        {
+            var indexed = new List<(uint Key, JSProperty Value)>(obj.elements.PresentValues());
+            indexed.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach (var (index, element) in indexed)
+            {
+                if (element.IsEmpty || !element.IsEnumerable)
+                    continue;
+                JSValue elementValue;
+                if (!element.IsValue)
+                {
+                    if (element.get == null)
+                        continue;
+                    elementValue = (element.get as JSFunction).f(new Arguments(target));
+                }
+                else
+                {
+                    elementValue = element.value;
+                }
+                if (elementValue.IsUndefined || elementValue is JSFunction)
+                    continue;
+                elementValue = ToJson(elementValue);
+                var indexName = index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (replacer != null)
+                {
+                    elementValue = replacer((target, new JSString(indexName), elementValue));
+                    if (elementValue.IsUndefined)
+                        continue;
+                }
+                if (!first)
+                {
+                    sb.Write(',');
+                }
+                first = false;
+                if (indent != null)
+                {
+                    sb.WriteLine();
+                }
+                QuoteString(indexName, sb);
+                sb.Write(':');
+                if (indent != null)
+                {
+                    sb.Write(' ');
+                }
+                Stringify(sb, elementValue, replacer, indent);
+            }
+        }
         var pen = obj.GetOwnProperties().GetPropertyEnumerator();
         while (pen.MoveNext(out var key, out var value))
         {

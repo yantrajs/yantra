@@ -458,6 +458,22 @@ namespace YantraJS.Core.Core.Storage
             return Storage.RemoveAt(key);
         }
 
+        /// <summary>
+        /// The stored elements only. Unlike <see cref="AllValues"/>, a sparse storage is not scanned from 0 to
+        /// <c>length</c> (an object with key 3200041 would cost millions of lookups). Order is not guaranteed.
+        /// </summary>
+        public IEnumerable<(uint Key, JSProperty Value)> PresentValues()
+        {
+            if (this.array != null)
+            {
+                foreach (var e in AllValues())
+                    yield return e;
+                yield break;
+            }
+            foreach (var e in Storage.AllValues())
+                yield return e;
+        }
+
         public IEnumerable<(uint Key, JSProperty Value)> AllValues()
         {
             if (this.array != null)

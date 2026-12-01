@@ -131,13 +131,11 @@ namespace YantraJS.Core
         {
             if (_keyString > 0)
                 return _keyString;
-            var d = this.DoubleValue;
-            if (!double.IsNaN(d))
+            // A string is an array index only in its canonical form (ECMAScript "array index"): "02", "1e3", "3.0"
+            // and " 7" are property names, not indexes.
+            if (ArrayIndexKey.TryParse(this.value, out var index))
             {
-                if (d >= 0 && (d % 1 == 0))
-                {
-                    return (uint)d;
-                }
+                return index;
             }
             if (!create)
             {
